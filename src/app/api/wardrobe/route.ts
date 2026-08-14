@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { saveUploadedImage } from "@/lib/storage";
+import { classifyImage } from "@/lib/classify";
+
+export async function GET() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const items = await prisma.clothingItem.findMany({
+    where: { userId: session.user.id },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return NextResponse.json({ items });
+}
+
+export async function POST(request: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const formData = await request.formData();
+  const file = formData.get("image");
+
+  if (!(file instanceof File) || file.size === 0) {
+    return NextResponse.json({ error: "No image provided" }, { status: 400 });
+  }
+
+  let saved;
+  try {
+    saved = await saveUploadedImage(session.user.id, file);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Upload failed";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+
+  const classification = await classifyImage(saved.buffer);
+
+  const item = await prisma.clothingItem.create({
+    data: {
+      userId: session.user.id,
+      imageUrl: saved.url,
+      ...classification,
+    },
+  });
+
+  return NextResponse.json({ item }, { status: 201 });
+}

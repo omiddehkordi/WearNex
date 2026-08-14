@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-burnt-peach-50: #fcede8;
+  --color-burnt-peach-100: #f9dcd2;
+  --color-burnt-peach-200: #f4b8a4;
+  --color-burnt-peach-300: #ee9577;
+  --color-burnt-peach-400: #e97149;
+  --color-burnt-peach-500: #e34e1c;
+  --color-burnt-peach-600: #b63e16;
+  --color-burnt-peach-700: #882f11;
+  --color-burnt-peach-800: #5b1f0b;
+  --color-burnt-peach-900: #2d1006;
+  --color-burnt-peach-950: #200b04;
+
+  --color-burnt-rose-50: #f6eff0;
+  --color-burnt-rose-100: #eddee0;
+  --color-burnt-rose-200: #dabec1;
+  --color-burnt-rose-300: #c89da2;
+  --color-burnt-rose-400: #b67c83;
+  --color-burnt-rose-500: #a35c64;
+  --color-burnt-rose-600: #834950;
+  --color-burnt-rose-700: #62373c;
+  --color-burnt-rose-800: #412528;
+  --color-burnt-rose-900: #211214;
+  --color-burnt-rose-950: #170d0e;
+
+  --color-yale-blue-50: #e8f6fd;
+  --color-yale-blue-100: #d0edfb;
+  --color-yale-blue-200: #a1dcf7;
+  --color-yale-blue-300: #72caf3;
+  --color-yale-blue-400: #43b8ef;
+  --color-yale-blue-500: #14a7eb;
+  --color-yale-blue-600: #1085bc;
+  --color-yale-blue-700: #0c648d;
+  --color-yale-blue-800: #08435e;
+  --color-yale-blue-900: #04212f;
+  --color-yale-blue-950: #031721;
+
+  --color-soft-peach-50: #fcf6e8;
+  --color-soft-peach-100: #faedd1;
+  --color-soft-peach-200: #f4dba4;
+  --color-soft-peach-300: #efc976;
+  --color-soft-peach-400: #eab748;
+  --color-soft-peach-500: #e4a41b;
+  --color-soft-peach-600: #b78415;
+  --color-soft-peach-700: #896310;
+  --color-soft-peach-800: #5b420b;
+  --color-soft-peach-900: #2e2105;
+  --color-soft-peach-950: #201704;
+
+  --color-lavender-grey-50: #f0f1f5;
+  --color-lavender-grey-100: #e0e2eb;
+  --color-lavender-grey-200: #c1c6d7;
+  --color-lavender-grey-300: #a2a9c3;
+  --color-lavender-grey-400: #848cae;
+  --color-lavender-grey-500: #656f9a;
+  --color-lavender-grey-600: #51597b;
+  --color-lavender-grey-700: #3c435d;
+  --color-lavender-grey-800: #282d3e;
+  --color-lavender-grey-900: #14161f;
+  --color-lavender-grey-950: #0e1016;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}

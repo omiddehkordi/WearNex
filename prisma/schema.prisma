@@ -1,0 +1,46 @@
+// Prisma schema for StyleGPT.
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  email         String         @unique
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  clothingItems ClothingItem[]
+}
+
+enum ClothingCategory {
+  TOP
+  BOTTOM
+  DRESS
+  OUTERWEAR
+  FOOTWEAR
+  ACCESSORY
+}
+
+model ClothingItem {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  imageUrl    String
+  category    ClothingCategory
+  subcategory String
+  colors      String[]
+  pattern     String
+  formality   String
+  season      String[]
+  tags        String[]
+  createdAt   DateTime         @default(now())
+
+  @@index([userId])
+}
