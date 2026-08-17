@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "StyleGPT",
+  title: "WearNex",
   description: "Upload your wardrobe, get outfit recommendations.",
 };
 

@@ -10,7 +10,7 @@ export default function Home() {
         Upload your clothes. Get outfits back.
       </h1>
       <p className="max-w-2xl text-lg text-lavender-grey-600">
-        StyleGPT scans photos of your clothing, catalogs your wardrobe
+        WearNex scans photos of your clothing, catalogs your wardrobe
         automatically, and recommends outfits built from pieces you already
         own.
       </p>

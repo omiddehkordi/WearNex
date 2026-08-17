@@ -1,4 +1,4 @@
-# StyleGPT
+# WearNex
 
 Next.js app where users upload photos of their clothes, get them auto-classified, and receive outfit recommendations built from their own wardrobe.
 
@@ -21,7 +21,7 @@ Next.js app where users upload photos of their clothes, get them auto-classified
 2. **Environment.** Create `.env` in the project root:
 
    ```bash
-   DATABASE_URL="postgresql://stylegpt:stylegpt@localhost:5432/stylegpt?schema=public"
+   DATABASE_URL="postgresql://wearnex:wearnex@localhost:5432/wearnex?schema=public"
    NEXTAUTH_SECRET="<generate with: openssl rand -base64 32>"
    NEXTAUTH_URL="http://localhost:3000"
    ```

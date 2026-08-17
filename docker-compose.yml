@@ -3,13 +3,13 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: stylegpt
-      POSTGRES_PASSWORD: stylegpt
-      POSTGRES_DB: stylegpt
+      POSTGRES_USER: wearnex
+      POSTGRES_PASSWORD: wearnex
+      POSTGRES_DB: wearnex
     ports:
       - "5432:5432"
     volumes:
-      - stylegpt-db:/var/lib/postgresql/data
+      - wearnex-db:/var/lib/postgresql/data
 
 volumes:
-  stylegpt-db:
+  wearnex-db:

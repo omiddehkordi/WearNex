@@ -1,4 +1,4 @@
-// Prisma schema for StyleGPT.
+// Prisma schema for WearNex.
 // Learn more: https://pris.ly/d/prisma-schema
 
 generator client {
