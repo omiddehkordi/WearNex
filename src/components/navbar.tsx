@@ -18,7 +18,7 @@ export function Navbar() {
     <header className="border-b border-lavender-grey-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="text-lg font-semibold text-lavender-grey-900">
-          Style<span className="text-burnt-peach-500">GPT</span>
+          Wear<span className="text-burnt-peach-500">Nex</span>
         </Link>
 
         {status === "authenticated" && (
