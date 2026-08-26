@@ -5,86 +5,88 @@ export type ClassificationResult = {
   subcategory: string;
   colors: string[];
   pattern: string;
-  formality: "casual" | "smart-casual" | "formal" | "athletic";
+  formality: "casual" | "smart-casual" | "formal" | "athletic" | "unknown";
   season: string[];
   tags: string[];
 };
 
-const CATALOG: Record<ClothingCategory, string[]> = {
-  TOP: ["t-shirt", "button-down shirt", "blouse", "sweater", "tank top"],
-  BOTTOM: ["jeans", "chinos", "shorts", "skirt", "trousers"],
-  DRESS: ["sundress", "maxi dress", "cocktail dress", "shirt dress"],
-  OUTERWEAR: ["denim jacket", "blazer", "trench coat", "puffer jacket"],
-  FOOTWEAR: ["sneakers", "loafers", "boots", "sandals"],
-  ACCESSORY: ["scarf", "belt", "tote bag", "sunglasses"],
+const WEARNEX_ML_URL = process.env.WEARNEX_ML_URL ?? "http://localhost:8000";
+
+// Mirrors wearnex-ml's CATEGORY_TO_SLOT (src/wearnex/config.py), collapsed
+// onto WearNex's coarser ClothingCategory enum -- bag/hat/accessory all
+// land in ACCESSORY since WearNex has no separate bag/headwear slots.
+const CATEGORY_TO_WEARNEX: Record<string, ClothingCategory> = {
+  top: "TOP",
+  hoodie: "TOP",
+  jacket: "OUTERWEAR",
+  coat: "OUTERWEAR",
+  dress: "DRESS",
+  skirt: "BOTTOM",
+  shorts: "BOTTOM",
+  pants: "BOTTOM",
+  jeans: "BOTTOM",
+  shoes: "FOOTWEAR",
+  bag: "ACCESSORY",
+  hat: "ACCESSORY",
+  accessory: "ACCESSORY",
 };
 
-const COLORS = [
-  "black",
-  "white",
-  "navy",
-  "beige",
-  "olive",
-  "burnt orange",
-  "burgundy",
-  "grey",
-  "denim blue",
-  "cream",
-];
+// All four seasons, i.e. "no seasonal restriction" -- not a guess at the
+// item's actual season. wearnex-ml doesn't classify season at all, and
+// `shareSeason` in recommendations.ts excludes any pairing whose `season`
+// arrays don't overlap, so an empty array would silently make every
+// real-classified item unmatchable. This keeps season-based filtering a
+// no-op instead, same as leaving it out would be if the check were written
+// to treat missing data as "any season" instead of "no season".
+const UNRESTRICTED_SEASONS = ["spring", "summer", "fall", "winter"];
 
-const PATTERNS = ["solid", "striped", "plaid", "floral", "polka dot"];
-const FORMALITY: ClassificationResult["formality"][] = [
-  "casual",
-  "smart-casual",
-  "formal",
-  "athletic",
-];
-const SEASONS = ["spring", "summer", "fall", "winter"];
-
-function seededIndex(seed: number, length: number) {
-  return Math.abs(seed) % length;
-}
+type AnalyzeResponse = {
+  classification: {
+    category: string;
+    category_confidence: number;
+    top_categories: { label: string; confidence: number }[];
+    color: string;
+    color_confidence: number;
+  };
+};
 
 /**
- * Hashes image bytes into a stable integer so the same upload always
- * produces the same "classification" instead of a new random result
- * every time.
- */
-function hashBuffer(buffer: Buffer) {
-  let hash = buffer.length;
-  const step = Math.max(1, Math.floor(buffer.length / 64));
-  for (let i = 0; i < buffer.length; i += step) {
-    hash = (hash * 31 + buffer[i]) | 0;
-  }
-  return hash;
-}
-
-/**
- * Mock computer-vision classifier.
+ * Classifies an uploaded garment photo by calling wearnex-ml's real
+ * `/analyze` endpoint (see src/wearnex/api/main.py).
  *
- * This is a placeholder that deterministically derives a plausible-looking
- * classification from the image bytes so demos look stable. Swap the body
- * of this function out for a real model/API call (e.g. a hosted vision
- * model) — the signature is the integration seam for the rest of the app.
+ * Only `category`/`subcategory` come from a trained signal today.
+ * `colors` is left empty rather than populated from wearnex-ml's color
+ * prediction -- that head is untrained (randomly initialized, no
+ * color-labeled dataset exists yet), so its output is noise, not a
+ * low-confidence guess. `pattern`/`formality`/`tags` have no classifier
+ * in wearnex-ml at all yet. Revisit each of these once wearnex-ml
+ * actually produces them.
  */
-export async function classifyImage(
-  imageBuffer: Buffer
-): Promise<ClassificationResult> {
-  const hash = hashBuffer(imageBuffer);
-  const categories = Object.keys(CATALOG) as ClothingCategory[];
-  const category = categories[seededIndex(hash, categories.length)];
-  const subcategories = CATALOG[category];
+export async function classifyImage(file: File): Promise<ClassificationResult> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+
+  const response = await fetch(`${WEARNEX_ML_URL}/analyze`, {
+    method: "POST",
+    body: form,
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `wearnex-ml /analyze request failed (${response.status}): ${await response.text()}`
+    );
+  }
+
+  const data: AnalyzeResponse = await response.json();
+  const mlCategory = data.classification.category;
 
   return {
-    category,
-    subcategory: subcategories[seededIndex(hash >> 2, subcategories.length)],
-    colors: [
-      COLORS[seededIndex(hash >> 4, COLORS.length)],
-      COLORS[seededIndex(hash >> 6, COLORS.length)],
-    ].filter((color, index, all) => all.indexOf(color) === index),
-    pattern: PATTERNS[seededIndex(hash >> 8, PATTERNS.length)],
-    formality: FORMALITY[seededIndex(hash >> 10, FORMALITY.length)],
-    season: SEASONS.filter((_, index) => (hash >> (12 + index)) % 3 !== 0),
-    tags: [subcategories[seededIndex(hash >> 2, subcategories.length)]],
+    category: CATEGORY_TO_WEARNEX[mlCategory] ?? "ACCESSORY",
+    subcategory: mlCategory,
+    colors: [],
+    pattern: "unknown",
+    formality: "unknown",
+    season: UNRESTRICTED_SEASONS,
+    tags: [mlCategory],
   };
 }

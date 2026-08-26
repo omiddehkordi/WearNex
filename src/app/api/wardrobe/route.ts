@@ -40,7 +40,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  const classification = await classifyImage(saved.buffer);
+  let classification;
+  try {
+    classification = await classifyImage(file);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Classification failed";
+    return NextResponse.json({ error: message }, { status: 502 });
+  }
 
   const item = await prisma.clothingItem.create({
     data: {
