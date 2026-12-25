@@ -9,7 +9,7 @@ Next.js app where users upload photos of their clothes, get them auto-classified
 - NextAuth (Credentials provider, JWT sessions)
 - Local disk image storage (`public/uploads/`) — swap for object storage in production
 - Clothing classification via the [wearnex-ml](https://github.com/omiddehkordi/wearnex-ml) FastAPI service (`src/lib/classify.ts` calls its `/analyze` endpoint)
-- Outfit recommendations (`src/lib/recommendations.ts`) are still a rule-based placeholder — not yet connected to wearnex-ml's `/recommend/*` and `/outfit/suggest`
+- Outfit recommendations from the user's own closet via wearnex-ml's `/outfit/suggest/closet` (`src/lib/recommendations.ts`, also exposed as `GET /api/recommendations`)
 
 ## Setup
 
@@ -53,6 +53,8 @@ Next.js app where users upload photos of their clothes, get them auto-classified
 ## Classification
 
 `classifyImage()` in `src/lib/classify.ts` is the only integration point for computer vision. It posts the image to wearnex-ml's `/analyze` and maps its 13 categories onto WearNex's 6 `ClothingCategory` values. Only `category`/`subcategory` come from a trained signal today. `colors` is left empty (wearnex-ml's color head is untrained), `pattern`/`formality` are `"unknown"`, and `season` is set to all four seasons, until wearnex-ml produces those attributes.
+
+`/analyze` also returns the photo's 512-dim style embedding, which is stored on `ClothingItem.embedding`. Recommendations send the user's items (category + embedding) to wearnex-ml's stateless `/outfit/suggest/closet`, which returns scored outfits as slot → item id. Items uploaded before embeddings were stored are skipped until re-uploaded.
 
 ## Color palette
 

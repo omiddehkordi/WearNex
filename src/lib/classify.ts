@@ -1,4 +1,5 @@
 import type { ClothingCategory } from "@/generated/prisma/client";
+import { WEARNEX_ML_URL } from "@/lib/wearnex-ml";
 
 export type ClassificationResult = {
   category: ClothingCategory;
@@ -8,9 +9,10 @@ export type ClassificationResult = {
   formality: "casual" | "smart-casual" | "formal" | "athletic" | "unknown";
   season: string[];
   tags: string[];
+  // Style embedding from /analyze, stored so outfits can be built from the
+  // user's own closet (see src/lib/recommendations.ts).
+  embedding: number[];
 };
-
-const WEARNEX_ML_URL = process.env.WEARNEX_ML_URL ?? "http://localhost:8000";
 
 // Mirrors wearnex-ml's CATEGORY_TO_SLOT (src/wearnex/config.py), collapsed
 // onto WearNex's coarser ClothingCategory enum -- bag/hat/accessory all
@@ -48,6 +50,7 @@ type AnalyzeResponse = {
     color: string;
     color_confidence: number;
   };
+  embedding: number[];
 };
 
 /**
@@ -88,5 +91,6 @@ export async function classifyImage(file: File): Promise<ClassificationResult> {
     formality: "unknown",
     season: UNRESTRICTED_SEASONS,
     tags: [mlCategory],
+    embedding: data.embedding,
   };
 }

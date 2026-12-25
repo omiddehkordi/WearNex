@@ -40,6 +40,10 @@ model ClothingItem {
   formality   String
   season      String[]
   tags        String[]
+  // Style embedding from wearnex-ml's /analyze (512 floats for
+  // Marqo-FashionCLIP). Used to build outfits from the user's own closet.
+  // Empty for items uploaded before embeddings were stored.
+  embedding   Float[]
   createdAt   DateTime         @default(now())
 
   @@index([userId])
