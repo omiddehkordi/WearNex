@@ -8,7 +8,8 @@ Next.js app where users upload photos of their clothes, get them auto-classified
 - Postgres + Prisma (driver adapter: `@prisma/adapter-pg`)
 - NextAuth (Credentials provider, JWT sessions)
 - Local disk image storage (`public/uploads/`) — swap for object storage in production
-- Mock clothing classifier (`src/lib/classify.ts`) — deterministic per-image placeholder, built to be swapped for a real vision model
+- Clothing classification via the [wearnex-ml](https://github.com/omiddehkordi/wearnex-ml) FastAPI service (`src/lib/classify.ts` calls its `/analyze` endpoint)
+- Outfit recommendations (`src/lib/recommendations.ts`) are still a rule-based placeholder — not yet connected to wearnex-ml's `/recommend/*` and `/outfit/suggest`
 
 ## Setup
 
@@ -24,6 +25,7 @@ Next.js app where users upload photos of their clothes, get them auto-classified
    DATABASE_URL="postgresql://wearnex:wearnex@localhost:5432/wearnex?schema=public"
    NEXTAUTH_SECRET="<generate with: openssl rand -base64 32>"
    NEXTAUTH_URL="http://localhost:3000"
+   WEARNEX_ML_URL="http://localhost:8000"   # optional, this is the default
    ```
 
 3. **Install & migrate:**
@@ -33,7 +35,14 @@ Next.js app where users upload photos of their clothes, get them auto-classified
    npx prisma migrate dev
    ```
 
-4. **Run:**
+4. **Start wearnex-ml** (required for uploads — classification fails without it). From the wearnex-ml repo:
+
+   ```bash
+   source .venv/bin/activate
+   uvicorn wearnex.api.main:app --reload   # localhost:8000
+   ```
+
+5. **Run:**
 
    ```bash
    npm run dev
@@ -41,9 +50,9 @@ Next.js app where users upload photos of their clothes, get them auto-classified
 
    Open http://localhost:3000, sign up, and upload a photo to your wardrobe.
 
-## Swapping in a real classifier
+## Classification
 
-`classifyImage()` in `src/lib/classify.ts` is the only integration point for computer vision. Replace its body with a call to a real model/API (returning the same `ClassificationResult` shape) and the rest of the app — upload flow, wardrobe, recommendations — needs no changes.
+`classifyImage()` in `src/lib/classify.ts` is the only integration point for computer vision. It posts the image to wearnex-ml's `/analyze` and maps its 13 categories onto WearNex's 6 `ClothingCategory` values. Only `category`/`subcategory` come from a trained signal today. `colors` is left empty (wearnex-ml's color head is untrained), `pattern`/`formality` are `"unknown"`, and `season` is set to all four seasons, until wearnex-ml produces those attributes.
 
 ## Color palette
 
